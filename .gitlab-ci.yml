@@ -1,0 +1,27 @@
+stages:
+- build
+- release
+
+variables:
+  DOCKER_IMAGE: "$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG"
+
+build-app:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t "$DOCKER_IMAGE" -f src/app/Dockerfile .
+    - docker push "$DOCKER_IMAGE"
+  only:
+    - main
+    - merge_requests
+
+release-deploy:
+  stage: release
+  script:
+    - curl -X POST "https://api.render.com/deploy/srv-dc7f546k1f9s73djkd6g?key=xvO-r_kgDb0"
+  only:
+    - main
+  when: manual
