@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: capstone-app
+  labels:
+    app: capstone-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: capstone-app
+  template:
+    metadata:
+      labels:
+        app: capstone-app
+    spec:
+      containers:
+        - name: capstone-app
+          image: capstone/app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: SECRET_KEY
+              value: "super-secret-dev-key-12345"
+          command: ["python", "app/app.py"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: capstone-app-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: capstone-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5000
